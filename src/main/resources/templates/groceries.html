@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteMate | Groceries &amp; expiry</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><a class="active-dashboard-link" th:href="@{/groceries}">Groceries</a><span th:text="${userName}">Your account</span><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+</header>
+
+<main class="dashboard-main groceries-main">
+    <section class="groceries-heading">
+        <div><span class="eyebrow">KNOW WHAT'S IN YOUR KITCHEN</span><h1>Groceries &amp; expiry</h1><p>Keep a simple list and catch items before they go to waste.</p></div>
+        <div class="grocery-count"><span>IN YOUR LIST</span><b th:text="${itemCount}">0</b></div>
+    </section>
+
+    <p class="grocery-error" th:if="${param.error}" role="alert">Please enter an item name and quantity within the allowed lengths.</p>
+
+    <section class="grocery-layout">
+        <aside class="food-form-card grocery-form-card">
+            <span class="eyebrow">ADD TO YOUR KITCHEN</span><h2>Add grocery</h2><p>Track the quantity you have and when it expires.</p>
+            <form th:action="@{/groceries/add}" method="post">
+                <label for="grocery-name">Item name</label><input id="grocery-name" type="text" name="name" maxlength="100" placeholder="e.g. Milk" required>
+                <label for="grocery-quantity">Quantity</label><input id="grocery-quantity" type="text" name="quantity" maxlength="50" placeholder="e.g. 1 L or 500 g" required>
+                <label for="grocery-expiry">Expiry date</label><input id="grocery-expiry" type="date" name="expiryDate" th:value="${defaultExpiryDate}" required>
+                <button class="button" type="submit">Add item <span aria-hidden="true">→</span></button>
+            </form>
+        </aside>
+
+        <section class="food-list-card grocery-list-card">
+            <div class="grocery-tabs">
+                <a th:href="@{/groceries}" th:classappend="${!alertsView ? ' active-grocery-tab' : ''}">My groceries <span th:text="${itemCount}">0</span></a>
+                <a th:href="@{/groceries(view='alerts')}" th:classappend="${alertsView ? ' active-grocery-tab' : ''}">Expiry alerts <span class="alert-count" th:text="${alertCount}">0</span></a>
+            </div>
+            <p class="grocery-helper" th:if="${alertsView}">Showing items already expired or expiring within the next 3 days.</p>
+            <p class="grocery-empty" th:if="${#lists.isEmpty(items) and alertsView}">You're all clear. Nothing is expired or due to expire in the next 3 days.</p>
+            <p class="grocery-empty" th:if="${#lists.isEmpty(items) and !alertsView}">Your list is empty. Add your first grocery item to keep track of it here.</p>
+
+            <div class="grocery-table-wrap" th:if="${!#lists.isEmpty(items)}">
+                <table class="grocery-table">
+                    <thead><tr><th>Item</th><th>Quantity</th><th>Expiry date</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="item : ${items}">
+                        <td class="grocery-item-name" th:text="${item.name}">Milk</td>
+                        <td th:text="${item.quantity}">1 L</td>
+                        <td th:text="${item.expiryLabel}">24 Dec 2026</td>
+                        <td><span class="grocery-status" th:classappend="${' status-' + item.statusClass}" th:text="${item.status}">Fresh</span></td>
+                        <td><form th:action="@{/groceries/delete/{id}(id=${item.id})}" method="post"><button class="grocery-delete" type="submit" aria-label="Remove grocery item" title="Remove item">×</button></form></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </section>
+</main>
+</body>
+</html>

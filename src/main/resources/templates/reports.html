@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteMate | Monthly reports</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a class="active-dashboard-link" th:href="@{/reports}">Reports</a><span th:text="${userName}">Your account</span><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+</header>
+
+<main class="dashboard-main reports-main">
+    <section class="reports-heading">
+        <div><span class="eyebrow">YOUR MONTH IN BITEMATE</span><h1>Monthly report</h1><p>A quick look at food spending and planned meals.</p></div>
+        <form class="date-picker" th:action="@{/reports}" method="get"><label for="report-month">Month</label><input id="report-month" type="month" name="month" th:value="${selectedMonth}" onchange="this.form.submit()"><noscript><button type="submit">Go</button></noscript></form>
+    </section>
+
+    <section class="report-metrics">
+        <article class="report-metric spend-metric"><span class="metric-icon">₹</span><span class="metric-label">Food spending</span><b th:text="${'₹' + #numbers.formatDecimal(totalSpent, 1, 2)}">₹0.00</b><small th:text="${expenseCount + ' recorded expenses'}">0 recorded expenses</small></article>
+        <article class="report-metric budget-metric"><span class="metric-icon">◎</span><span class="metric-label" th:text="${remaining.signum() < 0 ? 'Over budget' : 'Budget remaining'}">Budget remaining</span><b th:if="${budgetSet}" th:text="${'₹' + #numbers.formatDecimal(remaining.abs(), 1, 2)}">₹0.00</b><b th:unless="${budgetSet}">Not set</b><small th:if="${budgetSet}" th:text="${'of ₹' + #numbers.formatDecimal(budget, 1, 2) + ' budget'}">of ₹0.00 budget</small><small th:unless="${budgetSet}"><a th:href="@{/expense-tracker(month=${selectedMonth})}">Set a budget in Expenses →</a></small></article>
+        <article class="report-metric meal-metric"><span class="metric-icon">✳</span><span class="metric-label">Meals planned</span><b th:text="${mealCount}">0</b><small th:text="${#numbers.formatDecimal(plannedCalories, 1, 0) + ' planned kcal total'}">0 planned kcal total</small></article>
+        <article class="report-metric grocery-metric"><span class="metric-icon">⌂</span><span class="metric-label">Expiry alerts</span><b th:text="${expiringCount}">0</b><small><a th:href="@{/groceries(view='alerts')}">View items due soon →</a></small></article>
+    </section>
+
+    <section class="reports-grid">
+        <article class="report-panel daily-report-panel">
+            <div class="report-panel-heading"><div><span class="eyebrow">DAILY TOTALS</span><h2>Spending through <span th:text="${monthLabel}">the month</span></h2></div><span class="report-caption">₹ per day</span></div>
+            <p class="report-empty" th:if="${expenseCount == 0}">No expenses recorded for this month. Add expenses to see your daily spending here.</p>
+            <div class="daily-chart" th:if="${expenseCount > 0}">
+                <div class="daily-chart-column" th:each="day : ${dailyReports}">
+                    <div class="daily-bar-area"><span class="daily-bar" th:style="'height:' + ${day.height} + '%'" th:title="${'Day ' + day.day + ': ₹' + #numbers.formatDecimal(day.amount, 1, 2)}"></span></div>
+                    <span class="daily-chart-label" th:text="${day.day}">1</span>
+                </div>
+            </div>
+        </article>
+
+        <article class="report-panel category-report-panel">
+            <div class="report-panel-heading"><div><span class="eyebrow">SPENDING MIX</span><h2>By category</h2></div><a class="report-link" th:href="@{/expense-tracker(month=${selectedMonth})}">Open expenses →</a></div>
+            <p class="report-empty" th:if="${#lists.isEmpty(categoryReports)}">Your category summary will appear after you add expenses.</p>
+            <div class="report-category-list" th:if="${!#lists.isEmpty(categoryReports)}">
+                <div class="report-category-row" th:each="category : ${categoryReports}">
+                    <div class="report-category-head"><span><i class="category-dot" th:classappend="${' category-color-' + category.colorIndex}"></i><b th:text="${category.name}">Groceries</b></span><span><b th:text="${'₹' + #numbers.formatDecimal(category.amount, 1, 2)}">₹0.00</b><small th:text="${category.percent + '%'}">0%</small></span></div>
+                    <div class="category-track"><span th:class="${'category-fill category-color-' + category.colorIndex}" th:style="'width:' + ${category.percent} + '%'"> </span></div>
+                </div>
+            </div>
+        </article>
+
+        <article class="report-panel meal-report-panel">
+            <div class="report-panel-heading"><div><span class="eyebrow">MEAL PLANNING</span><h2>Your planned meals</h2></div><a class="report-link" th:href="@{/meal-planner}">Open planner →</a></div>
+            <div class="meal-report-stats"><div><span>Meal entries</span><b th:text="${mealCount}">0</b></div><div><span>Planned calories</span><b th:text="${#numbers.formatDecimal(plannedCalories, 1, 0) + ' kcal'}">0 kcal</b></div><div><span>Estimated meal cost</span><b th:text="${'₹' + #numbers.formatDecimal(estimatedMealCost, 1, 2)}">₹0.00</b></div></div>
+            <p class="report-footnote">These are totals from your meal plans, not nutrition or spending already recorded.</p>
+        </article>
+    </section>
+</main>
+</body>
+</html>

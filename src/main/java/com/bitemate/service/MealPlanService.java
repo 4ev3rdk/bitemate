@@ -21,6 +21,10 @@ public class MealPlanService {
         return mealPlanRepository.findAllByUser_IdAndPlannedDateOrderByMealTypeAscIdAsc(userId, date);
     }
 
+    public List<MealPlan> getMealsForUserAndDateRange(Long userId, LocalDate start, LocalDate end) {
+        return mealPlanRepository.findAllByUser_IdAndPlannedDateBetweenOrderByPlannedDateAscMealTypeAsc(userId, start, end);
+    }
+
     public MealPlan addMeal(String mealType, String mealName, LocalDate date, double calories, BigDecimal estimatedCost, User user) {
         MealPlan mealPlan = new MealPlan(mealType, mealName.trim(), date, calories, estimatedCost, user);
         return mealPlanRepository.save(mealPlan);

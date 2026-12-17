@@ -154,5 +154,22 @@ public class ExpenseController {
         return userId instanceof Long id ? id : null;
     }
 
-    public record CategorySummary(String name, BigDecimal amount, double percent, int colorIndex) { }
+    public static class CategorySummary {
+        private final String name;
+        private final BigDecimal amount;
+        private final double percent;
+        private final int colorIndex;
+
+        public CategorySummary(String name, BigDecimal amount, double percent, int colorIndex) {
+            this.name = name;
+            this.amount = amount;
+            this.percent = percent;
+            this.colorIndex = colorIndex;
+        }
+
+        public String getName() { return name; }
+        public BigDecimal getAmount() { return amount; }
+        public double getPercent() { return percent; }
+        public int getColorIndex() { return colorIndex; }
+    }
 }

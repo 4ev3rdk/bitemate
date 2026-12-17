@@ -41,7 +41,7 @@
             </section>
 
             <section class="expense-panel recent-expenses-panel">
-                <div class="expense-panel-heading"><div><span class="eyebrow">THE DETAILS</span><h2>Recent expenses</h2></div><span class="category-month" th:text="${#lists.size(expenses)} + ' entries'">0 entries</span></div>
+                <div class="expense-panel-heading"><div><span class="eyebrow">THE DETAILS</span><h2>Recent expenses</h2></div><span class="category-month" th:text="${#lists.size(expenses) + ' entries'}">0 entries</span></div>
                 <p class="expense-empty" th:if="${#lists.isEmpty(expenses)}">No expenses recorded for this month yet.</p>
                 <div class="expense-list" th:if="${!#lists.isEmpty(expenses)}">
                     <article class="expense-row" th:each="expense : ${expenses}">

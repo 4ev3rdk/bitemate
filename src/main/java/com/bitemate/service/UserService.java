@@ -52,5 +52,20 @@ public class UserService {
         return findByEmail(email)
                 .filter(user -> passwordEncoder.matches(password, user.getPassword()));
     }
+
+    public User updateProfile(User user, String name, String email) {
+        user.setName(name.trim());
+        user.setEmail(email.trim().toLowerCase());
+        return userRepository.save(user);
+    }
+
+    public boolean passwordMatches(User user, String rawPassword) {
+        return passwordEncoder.matches(rawPassword, user.getPassword());
+    }
+
+    public void updatePassword(User user, String newPassword) {
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
 }
 

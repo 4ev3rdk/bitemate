@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteMate | Profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="active-dashboard-link profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+</header>
+
+<main class="dashboard-main profile-main">
+    <section class="profile-heading"><span class="eyebrow">YOUR ACCOUNT, YOUR WAY</span><h1>Profile settings</h1><p>Update your account details and keep your sign-in secure.</p></section>
+
+    <div class="profile-content">
+        <aside class="profile-summary-card">
+            <span class="profile-avatar" th:text="${userInitial}">A</span>
+            <h2 th:text="${userName}">Your name</h2>
+            <p th:text="${email}">you@example.com</p>
+            <span class="profile-member-badge">BiteMate member</span>
+        </aside>
+
+        <div class="profile-forms">
+            <section class="profile-panel">
+                <span class="eyebrow">ACCOUNT DETAILS</span><h2>Personal information</h2><p>These details help personalise your BiteMate workspace.</p>
+                <p class="profile-message success-message" th:if="${profileSaved}" role="status">Your profile details have been updated.</p>
+                <p class="profile-message error-message" th:if="${profileError == 'details'}" role="alert">Enter a name between 2 and 100 characters and a valid email address.</p>
+                <p class="profile-message error-message" th:if="${profileError == 'taken'}" role="alert">That email is already connected to another account.</p>
+                <form class="profile-form" th:action="@{/profile/update}" method="post">
+                    <label for="profile-name">Full name</label><input id="profile-name" type="text" name="name" th:value="${userName}" minlength="2" maxlength="100" autocomplete="name" required>
+                    <label for="profile-email">Email address</label><input id="profile-email" type="email" name="email" th:value="${email}" autocomplete="email" required>
+                    <button class="button" type="submit">Save profile <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="profile-panel password-panel">
+                <span class="eyebrow">SIGN-IN SECURITY</span><h2>Change password</h2><p>Confirm your current password before choosing a new one.</p>
+                <p class="profile-message success-message" th:if="${passwordSaved}" role="status">Your password has been changed.</p>
+                <p class="profile-message error-message" th:if="${passwordError == 'current'}" role="alert">Your current password didn’t match. Please try again.</p>
+                <p class="profile-message error-message" th:if="${passwordError == 'length'}" role="alert">Use a new password with at least 8 characters.</p>
+                <p class="profile-message error-message" th:if="${passwordError == 'tooLong'}" role="alert">That password is too long. Choose a shorter one.</p>
+                <p class="profile-message error-message" th:if="${passwordError == 'mismatch'}" role="alert">The new password and confirmation didn’t match.</p>
+                <form class="profile-form" th:action="@{/profile/password}" method="post" autocomplete="on">
+                    <label for="current-password">Current password</label><input id="current-password" type="password" name="currentPassword" autocomplete="current-password" required>
+                    <div class="profile-form-pair"><div><label for="new-password">New password</label><input id="new-password" type="password" name="newPassword" minlength="8" autocomplete="new-password" required></div><div><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" name="confirmPassword" minlength="8" autocomplete="new-password" required></div></div>
+                    <span class="password-hint">Use at least 8 characters.</span>
+                    <button class="button" type="submit">Update password <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+</body>
+</html>

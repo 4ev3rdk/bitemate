@@ -5,25 +5,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BiteMate | Login</title>
+    <meta name="referrer" content="same-origin">
     <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
 <body>
 
 <div class="auth-container">
     <h1>Login to BiteMate</h1>
-    <p>Welcome back!</p>
+    <p>Welcome back! Log in to continue your food plan.</p>
 
-    <form>
-        <label>Email</label>
-        <input type="email" name="email" required>
+    <p class="success" th:if="${param.registered}">Account created. Log in to get started.</p>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
 
-        <label>Password</label>
-        <input type="password" name="password" required>
+    <form th:action="@{/login}" method="post" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
 
         <button type="submit">Login</button>
     </form>
 
-    <p>Don't have an account? <a th:href="@{/register}">Register</a></p>
+    <p>New to BiteMate? <a th:href="@{/register}">Create an account</a></p>
     <a th:href="@{/}">Back to Home</a>
 </div>
 

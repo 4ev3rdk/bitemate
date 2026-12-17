@@ -7,6 +7,10 @@ import jakarta.persistence.Id;
 
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 @Entity //tells Hibernate to treat this class as a database entity (table).
 public class FoodItem {
     @Id //marks id as primary key
@@ -17,6 +21,12 @@ public class FoodItem {
     private double protein;
     private double carbohydrates;
     private double fat;  //each field represent database column
+
+    // Nullable while older rows are unassigned; all new dashboard entries get an owner.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    @JsonIgnore
+    private User user;
 
     public FoodItem(String name, double calories, double protein, double carbohydrates, double fat) {
         this.name = name;
@@ -53,6 +63,10 @@ public class FoodItem {
         return fat;
     }
 
+    public User getUser() {
+        return user;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -75,5 +89,9 @@ public class FoodItem {
 
     public void setFat(double fat) {
         this.fat = fat;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

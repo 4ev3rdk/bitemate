@@ -26,6 +26,8 @@ public class UserService {
     // Hashes the password and saves the new user in the database.
     public User registerUser(User user) {
 
+        user.setEmail(user.getEmail().trim().toLowerCase());
+
         // Convert the original password into a BCrypt hash.
         String hashedPassword = passwordEncoder.encode(user.getPassword());
 
@@ -38,7 +40,17 @@ public class UserService {
 
     // Finds an existing user using their email address.
     public Optional<User> findByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmail(email.trim().toLowerCase());
+    }
+
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id);
+    }
+
+    // Checks a submitted password without ever comparing or returning plain text from storage.
+    public Optional<User> authenticate(String email, String password) {
+        return findByEmail(email)
+                .filter(user -> passwordEncoder.matches(password, user.getPassword()));
     }
 }
 

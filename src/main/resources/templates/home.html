@@ -1,80 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BiteMate</title>
+    <meta name="description" content="Plan meals, understand nutrition and keep food spending in check with BiteMate.">
+    <title>BiteMate — eat well, spend wisely</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header class="site-header">
+    <nav class="navbar" aria-label="Main navigation">
+        <a href="#home" class="brand" aria-label="BiteMate home"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+        <div class="nav-links">
+            <a class="nav-current" href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+        </div>
+        <div class="nav-actions">
+            <a th:href="@{/login}" class="login-link">Log in</a>
+            <a th:href="@{/register}" class="button button-small">Sign up <span aria-hidden="true">↗</span></a>
+        </div>
+    </nav>
+</header>
 
-<nav class="navbar">
-    <a href="/" class="logo">BiteMate</a>
-
-    <div class="nav-links">
-        <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#about">About</a>
-        <a th:href="@{/login}">Login</a>
-        <a th:href="@{/register}">Register</a>
-    </div>
-</nav>
-
-<!-- Introduction -->
-<section class="hero" id="home">
-    <h1>Manage Your Food, Nutrition and Budget</h1>
-
-    <p>
-        BiteMate helps you plan meals, track your food expenses
-        and keep an eye on your daily nutrition.
-    </p>
-
-    <a th:href="@{/login}" class="primary-btn">
-        Get Started
-    </a>
-</section>
-
-<!-- Features -->
-<section class="features-section" id="features">
-    <h2>Our Features</h2>
-
-    <div class="feature-grid">
-        <div class="feature-card">
-            <h3>Meal Planner</h3>
-            <p>Plan your daily meals and organise your food routine.</p>
+<main>
+    <section class="hero" id="home">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR EVERYDAY FOOD SIDEKICK</span>
+            <h1>Eat better.<br><span>Spend smarter.</span></h1>
+            <p class="hero-description">Good food and a healthy budget can go together. Plan meals, keep an eye on nutrition and make every rupee count.</p>
+            <div class="hero-actions">
+                <a th:href="@{/register}" class="button">Get started <span aria-hidden="true">→</span></a>
+                <a href="#features" class="text-action">See what you can do <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-proof"><div class="proof-avatars"><span>🥑</span><span>🍊</span><span>🥕</span></div><span>A little more balance, every day.</span></div>
         </div>
 
-        <div class="feature-card">
-            <h3>Food Database</h3>
-            <p>View food items and their nutritional information.</p>
+        <div class="hero-visual" aria-label="Preview of the BiteMate meal planning dashboard">
+            <div class="visual-glow"></div>
+            <div class="floating-note note-check"><span class="check-icon">✓</span><span><b>Meal plan ready</b><small>Made for your budget</small></span></div>
+            <div class="app-preview">
+                <div class="preview-topbar"><a class="brand preview-brand" href="#home"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a><span class="preview-avatar">A</span></div>
+                <div class="preview-content">
+                    <div class="preview-heading"><div><span class="preview-kicker">TUESDAY, 17 DEC</span><h2>Looking good, Aditi <span>✦</span></h2></div><span class="weather">☀️</span></div>
+                    <div class="stat-grid">
+                        <div class="stat-card"><span class="stat-icon purple">₹</span><small>Spent this month</small><b>₹2,450</b><span class="stat-foot">of ₹3,000 budget</span></div>
+                        <div class="stat-card"><span class="stat-icon orange">◉</span><small>Today's intake</small><b>1,820 <i>kcal</i></b><span class="stat-foot">Looking balanced</span></div>
+                    </div>
+                    <div class="meal-card"><div class="card-title"><div><span class="preview-kicker">ON YOUR MENU</span><h3>Today's meals</h3></div><a th:href="@{/login}">View plan <span>→</span></a></div>
+                        <div class="meal-row"><span class="meal-emoji breakfast">🥣</span><span class="meal-name"><b>Breakfast</b><small>Oats, banana &amp; milk</small></span><span class="meal-cost">₹25</span></div>
+                        <div class="meal-row"><span class="meal-emoji lunch">🥗</span><span class="meal-name"><b>Lunch</b><small>Dal, rice &amp; salad</small></span><span class="meal-cost">₹35</span></div>
+                        <div class="meal-row"><span class="meal-emoji dinner">🍛</span><span class="meal-name"><b>Dinner</b><small>Paneer bhurji &amp; roti</small></span><span class="meal-cost">₹38</span></div>
+                    </div>
+                    <div class="preview-bottom"><span class="bottom-spark">✳</span><span><b>₹98</b> planned today</span><span class="bottom-pill">Within budget</span></div>
+                </div>
+            </div>
+            <div class="floating-note note-nutrition"><span class="nutrition-ring">72</span><span><b>Protein goal</b><small>Looking strong today</small></span></div>
+            <span class="decor decor-one">✳</span><span class="decor decor-two">✦</span>
         </div>
+    </section>
 
-        <div class="feature-card">
-            <h3>Expense Tracker</h3>
-            <p>Track your food expenses and manage your budget.</p>
+    <section class="benefit-strip" aria-label="BiteMate benefits"><span><i>✳</i> Plan around your budget</span><span><i>✳</i> Know what's in your food</span><span><i>✳</i> Waste less, feel better</span></section>
+
+    <section class="features-section" id="features">
+        <div class="section-heading"><span class="eyebrow">A FRESH TAKE ON FOOD PLANNING</span><h2>Everything on your plate,<br><span>all in one place.</span></h2><p>Small choices add up. BiteMate helps you make them with a little more confidence.</p></div>
+        <div class="feature-grid">
+            <article class="feature-card feature-purple"><span class="feature-icon">▦</span><span class="feature-count">01</span><h3>Plan your meals</h3><p>Build a daily or weekly plan that fits your appetite, nutrition goals and budget.</p><a th:href="@{/register}" aria-label="Get started with meal planning">Explore meal planning <span>↗</span></a></article>
+            <article class="feature-card feature-orange"><span class="feature-icon">◉</span><span class="feature-count">02</span><h3>Know your food</h3><p>Look up everyday ingredients and get a clearer picture of their nutrition.</p><a th:href="@{/dashboard}" aria-label="Browse the food database">Browse food database <span>↗</span></a></article>
+            <article class="feature-card feature-green"><span class="feature-icon">₹</span><span class="feature-count">03</span><h3>Mind your budget</h3><p>Track food spending as it happens and see how much you have left to spend.</p><a th:href="@{/login}" aria-label="Start tracking expenses">Track your spending <span>↗</span></a></article>
+            <article class="feature-card feature-yellow"><span class="feature-icon">⌂</span><span class="feature-count">04</span><h3>Stay stocked</h3><p>Keep your grocery list close and remember what's in your kitchen.</p><a th:href="@{/register}" aria-label="Get started with groceries">Organise groceries <span>↗</span></a></article>
         </div>
+    </section>
 
-        <div class="feature-card">
-            <h3>Groceries</h3>
-            <p>Manage your grocery list and expiry dates.</p>
-        </div>
-    </div>
-</section>
+    <section class="about-section" id="about"><div class="about-mark">B</div><div><span class="eyebrow">MADE FOR REAL LIFE</span><h2>A better food routine<br>starts with <span>one small step.</span></h2><p>BiteMate brings meal ideas, food facts and everyday spending together, so students can eat well without losing sight of their budget.</p><a th:href="@{/register}" class="button">Make a plan <span aria-hidden="true">→</span></a></div><div class="about-doodle" aria-hidden="true">🥬<br><span>✳</span></div></section>
+</main>
 
-<!-- About -->
-<section class="about-section" id="about">
-    <h2>About BiteMate</h2>
-    <p>
-        BiteMate is a food management application designed
-        to help students make better food choices while
-        managing their expenses.
-    </p>
-</section>
-
-<footer>
-    <p>© 2026 BiteMate</p>
-</footer>
-
+<footer class="site-footer"><a href="#home" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a><span>Eat well. Spend wisely.</span><span>© 2026 BiteMate</span></footer>
 </body>
 </html>

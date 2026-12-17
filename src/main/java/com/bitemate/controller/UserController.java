@@ -7,6 +7,7 @@ import com.bitemate.service.UserService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpSession;
 
 // Handles browser requests related to user registration.
 @Controller
@@ -47,8 +48,32 @@ public class UserController {
         // Save the user; UserService hashes the password before saving.
         userService.registerUser(user);
 
-        // Redirect to login after successful registration.
-        return "redirect:/login";
+        // Redirect to login after successful registration and show a clear next step.
+        return "redirect:/login?registered";
+    }
+
+    // Verifies credentials using POST so passwords never appear in the browser URL.
+    @PostMapping("/login")
+    public String loginUser(@RequestParam String email,
+                            @RequestParam String password,
+                            HttpSession session,
+                            Model model) {
+        return userService.authenticate(email, password)
+                .map(user -> {
+                    session.setAttribute("userId", user.getId());
+                    session.setAttribute("userName", user.getName());
+                    return "redirect:/dashboard";
+                })
+                .orElseGet(() -> {
+                    model.addAttribute("error", "Email or password is incorrect.");
+                    return "login";
+                });
+    }
+
+    @PostMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/?loggedOut";
     }
 }
 

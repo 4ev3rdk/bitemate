@@ -4,42 +4,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BiteMate | Food Dashboard</title>
+    <title>BiteMate | Your dashboard</title>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-<header>
-    <h1>BiteMate</h1>
-    <p>Your food and nutrition tracker</p>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><span th:text="${userName}">Your account</span><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
 </header>
 
-<main>
-    <h2>Your Food Items</h2>
+<main class="dashboard-main">
+    <section class="dashboard-welcome">
+        <div><span class="eyebrow">YOUR BITEMATE DASHBOARD</span><h1>Welcome back, <span th:text="${userName}">friend</span> <span class="welcome-wave">✦</span></h1><p>Your food and nutrition workspace is ready. Add foods to build your personal lookup list.</p></div>
+        <div class="food-count"><span>FOODS SAVED</span><b th:text="${#lists.size(foods)}">0</b></div>
+    </section>
+
+    <section class="food-workspace">
+      <div class="food-form-card">
+        <span class="eyebrow">FOOD DATABASE</span><h2>Add a food</h2><p>Save nutrition details to look up later.</p>
 
     <!-- Form to add a new food item -->
     <form th:action="@{/add-food}" method="post">
 
-        <input type="text" name="name" placeholder="Food name" required>
+        <label for="food-name">Food name</label><input id="food-name" type="text" name="name" placeholder="e.g. Oats" required>
 
-        <input type="number" name="calories" placeholder="Calories (kcal)" step="0.1" min="0" required>
+        <label for="calories">Calories (kcal)</label><input id="calories" type="number" name="calories" placeholder="389" step="0.1" min="0" required>
 
-        <input type="number" name="protein" placeholder="Protein (g)" step="0.1" min="0" required>
+        <label for="protein">Protein (g)</label><input id="protein" type="number" name="protein" placeholder="16.9" step="0.1" min="0" required>
 
-        <input type="number" name="carbohydrates" placeholder="Carbs (g)" step="0.1" min="0" required>
+        <label for="carbohydrates">Carbohydrates (g)</label><input id="carbohydrates" type="number" name="carbohydrates" placeholder="66.3" step="0.1" min="0" required>
 
-        <input type="number" name="fat" placeholder="Fat (g)" step="0.1" min="0" required>
+        <label for="fat">Fat (g)</label><input id="fat" type="number" name="fat" placeholder="6.9" step="0.1" min="0" required>
 
-        <button type="submit">Add Food</button>
+        <button class="button" type="submit">Save food <span aria-hidden="true">→</span></button>
 
     </form>
+      </div>
 
-    <!-- Display a message if the database has no food items -->
-    <p th:if="${#lists.isEmpty(foods)}">
-        No food items added yet.
-    </p>
+      <div class="food-list-card">
+        <div class="food-list-heading"><div><span class="eyebrow">YOUR COLLECTION</span><h2>Saved foods</h2></div><span class="saved-count" th:text="${#lists.size(foods)} + ' items'">0 items</span></div>
+        <p class="empty-state" th:if="${#lists.isEmpty(foods)}">No foods saved yet. Add your first item and it will show up here.</p>
 
     <!-- Display every food item from the database -->
     <div class="food-container">
@@ -48,25 +55,8 @@
 
             <h3 th:text="${food.name}">Food Name</h3>
 
-            <p>
-                Calories:
-                <span th:text="${food.calories}">0</span> kcal
-            </p>
-
-            <p>
-                Protein:
-                <span th:text="${food.protein}">0</span> g
-            </p>
-
-            <p>
-                Carbs:
-                <span th:text="${food.carbohydrates}">0</span> g
-            </p>
-
-            <p>
-                Fat:
-                <span th:text="${food.fat}">0</span> g
-            </p>
+            <p><span th:text="${food.calories}">0</span> kcal <span class="food-per">per 100g</span></p>
+            <div class="food-macros"><span><b th:text="${food.protein}">0</b>g protein</span><span><b th:text="${food.carbohydrates}">0</b>g carbs</span><span><b th:text="${food.fat}">0</b>g fat</span></div>
 
             <!-- Delete this food item -->
             <form th:action="@{/delete-food/{id}(id=${food.id})}" method="post">
@@ -75,6 +65,8 @@
         </div>
 
     </div>
+      </div>
+    </section>
 </main>
 
 </body>

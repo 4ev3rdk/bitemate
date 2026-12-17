@@ -2,6 +2,7 @@
 package com.bitemate.service;
 
 import com.bitemate.entity.FoodItem;
+import com.bitemate.entity.User;
 import com.bitemate.repository.FoodItemRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,17 +19,19 @@ public class FoodItemService {
         this.foodItemRepository = foodItemRepository;
     }
 
-    // Saves a new food item into sql
-    public FoodItem addFoodItem(FoodItem foodItem) {
-        return foodItemRepository.save(foodItem); //Spring Data JPA Method
+    // Saves a food item with the account that created it.
+    public FoodItem addFoodItem(FoodItem foodItem, User owner) {
+        foodItem.setUser(owner);
+        return foodItemRepository.save(foodItem);
     }
 
-    // Retrieves all food items from the database.
-    public List<FoodItem> getAllFoodItems() {
-        return foodItemRepository.findAll(); //Spring Data JPA Method
+    // Returns only foods belonging to the requested account.
+    public List<FoodItem> getFoodsForUser(Long userId) {
+        return foodItemRepository.findAllByUser_IdOrderByNameAsc(userId);
     }
-    // Deletes a food item from the database using its ID.
-    public void deleteFoodItem(Long id) {
-        foodItemRepository.deleteById(id);
+
+    // Deletes only when both the food ID and owner match.
+    public void deleteFoodItem(Long id, Long userId) {
+        foodItemRepository.deleteByIdAndUser_Id(id, userId);
     }
 }

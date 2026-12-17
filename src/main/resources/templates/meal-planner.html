@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteMate | Meal planner</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a class="active-dashboard-link" th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><span th:text="${userName}">Your account</span><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+</header>
+
+<main class="dashboard-main planner-main">
+    <section class="planner-heading">
+        <div><span class="eyebrow">A PLAN THAT FITS YOUR DAY</span><h1>Meal planner</h1><p>Organise meals and keep an eye on your estimated calories and cost.</p></div>
+        <form class="date-picker" th:action="@{/meal-planner}" method="get"><label for="planner-date">Plan for</label><input id="planner-date" type="date" name="date" th:value="${selectedDate}" onchange="this.form.submit()"><noscript><button type="submit">Go</button></noscript></form>
+    </section>
+
+    <section class="planner-summary" aria-label="Daily meal plan totals">
+        <div class="planner-total"><span class="total-icon calorie-icon">◉</span><span class="total-label">Planned calories</span><b th:text="${#numbers.formatDecimal(totalCalories, 1, 0) + ' kcal'}">0 kcal</b></div>
+        <div class="planner-total"><span class="total-icon cost-icon">₹</span><span class="total-label">Estimated food cost</span><b th:text="${'₹' + #numbers.formatDecimal(totalCost, 1, 2)}">₹0.00</b></div>
+        <div class="planner-total plan-note"><span class="total-icon meals-icon">✳</span><span class="total-label">Meals planned</span><b th:text="${#lists.size(meals)}">0</b></div>
+    </section>
+
+    <p class="planner-error" th:if="${param.error}" role="alert">Please enter a meal name, choose a meal type, and use zero or greater for calories and cost.</p>
+
+    <section class="planner-layout">
+        <div class="food-form-card planner-form-card">
+            <span class="eyebrow">ADD TO YOUR DAY</span><h2>Plan a meal</h2><p>Add an idea with your estimated serving cost and calories.</p>
+            <form th:action="@{/meal-planner/add}" method="post">
+                <input type="hidden" name="date" th:value="${selectedDate}">
+                <label for="meal-type">Meal</label><select id="meal-type" name="mealType" required><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select>
+                <label for="meal-name">What are you having?</label><input id="meal-name" type="text" name="mealName" maxlength="120" placeholder="e.g. Dal, rice &amp; salad" required>
+                <label for="meal-calories">Calories (kcal)</label><input id="meal-calories" type="number" name="calories" min="0" step="1" placeholder="520" required>
+                <label for="meal-cost">Estimated cost (₹)</label><input id="meal-cost" type="number" name="estimatedCost" min="0" step="0.01" placeholder="35.00" required>
+                <button class="button" type="submit">Add to plan <span aria-hidden="true">→</span></button>
+            </form>
+        </div>
+
+        <div class="food-list-card planned-meals-card">
+            <div class="food-list-heading"><div><span class="eyebrow">YOUR DAY, YOUR WAY</span><h2 th:text="${selectedDateLabel}">Today's meals</h2></div><span class="saved-count" th:text="${#lists.size(meals) + ' planned'}">0 planned</span></div>
+            <p class="empty-state" th:if="${#lists.isEmpty(meals)}">No meals planned for this date yet. Add your first idea and build your day as you go.</p>
+            <div class="planned-meal-list" th:if="${!#lists.isEmpty(meals)}">
+                <article class="planned-meal-row" th:each="meal : ${meals}">
+                    <span class="meal-type-icon" th:text="${meal.mealType == 'Breakfast' ? '☀' : (meal.mealType == 'Lunch' ? '◒' : (meal.mealType == 'Dinner' ? '☾' : '✳'))}">☀</span>
+                    <div class="planned-meal-name"><span class="meal-type-label" th:text="${meal.mealType}">Breakfast</span><b th:text="${meal.mealName}">Oats with banana</b></div>
+                    <div class="planned-meal-numbers"><b th:text="${#numbers.formatDecimal(meal.calories, 1, 0) + ' kcal'}">400 kcal</b><span th:text="${'₹' + #numbers.formatDecimal(meal.estimatedCost, 1, 2)}">₹25.00</span></div>
+                    <form th:action="@{/meal-planner/delete/{id}(id=${meal.id})}" method="post"><input type="hidden" name="date" th:value="${selectedDate}"><button type="submit" aria-label="Remove this meal" title="Remove meal">×</button></form>
+                </article>
+            </div>
+            <p class="planner-footnote">Calorie and cost totals are based on the estimates you enter.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

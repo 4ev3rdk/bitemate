@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteMate | Expense tracker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a class="active-dashboard-link" th:href="@{/expense-tracker}">Expenses</a><span th:text="${userName}">Your account</span><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+</header>
+
+<main class="dashboard-main expense-main">
+    <section class="expense-heading">
+        <div><span class="eyebrow">SMALL SPENDS, CLEAR PICTURE</span><h1>Expense tracker</h1><p>Keep food spending visible and stay close to your monthly plan.</p></div>
+        <form class="date-picker" th:action="@{/expense-tracker}" method="get"><label for="expense-month">Month</label><input id="expense-month" type="month" name="month" th:value="${selectedMonth}" onchange="this.form.submit()"><noscript><button type="submit">Go</button></noscript></form>
+    </section>
+
+    <section class="expense-summary">
+        <article class="expense-summary-card spent-card"><span class="summary-icon">₹</span><span class="summary-label">Spent in <span th:text="${monthLabel}">this month</span></span><b th:text="${'₹' + #numbers.formatDecimal(totalSpent, 1, 2)}">₹0.00</b></article>
+        <article class="expense-summary-card budget-card"><span class="summary-icon">◎</span><span class="summary-label">Monthly budget</span><b th:if="${budgetSet}" th:text="${'₹' + #numbers.formatDecimal(budget, 1, 2)}">₹0.00</b><b th:unless="${budgetSet}">Not set</b></article>
+        <article class="expense-summary-card remaining-card"><span class="summary-icon">↗</span><span class="summary-label" th:text="${remaining.signum() < 0 ? 'Over budget' : 'Remaining'}">Remaining</span><b th:if="${budgetSet}" th:text="${'₹' + #numbers.formatDecimal(remaining.abs(), 1, 2)}">₹0.00</b><b th:unless="${budgetSet}">Set a budget</b></article>
+    </section>
+
+    <p class="expense-message expense-error" th:if="${param.expenseError}" role="alert">Check the category, description, date and amount. Expenses must be positive and belong to the selected month.</p>
+    <p class="expense-message expense-error" th:if="${param.budgetError}" role="alert">Enter a valid monthly budget using up to two decimal places.</p>
+
+    <section class="expense-grid">
+        <div class="expense-main-column">
+            <section class="expense-panel category-panel">
+                <div class="expense-panel-heading"><div><span class="eyebrow">WHERE IT GOES</span><h2>Spending by category</h2></div><span class="category-month" th:text="${monthLabel}">This month</span></div>
+                <p class="expense-empty" th:if="${#lists.isEmpty(categorySummaries)}">Add your first expense to see a category breakdown.</p>
+                <div class="category-list" th:if="${!#lists.isEmpty(categorySummaries)}">
+                    <div class="category-row" th:each="category : ${categorySummaries}">
+                        <div class="category-row-heading"><span><i class="category-dot" th:classappend="${' category-color-' + category.colorIndex}"></i><b th:text="${category.name}">Groceries</b></span><span><b th:text="${'₹' + #numbers.formatDecimal(category.amount, 1, 2)}">₹0.00</b><small th:text="${category.percent + '%'}">0%</small></span></div>
+                        <div class="category-track"><span th:class="${'category-fill category-color-' + category.colorIndex}" th:style="'width:' + ${category.percent} + '%'"> </span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="expense-panel recent-expenses-panel">
+                <div class="expense-panel-heading"><div><span class="eyebrow">THE DETAILS</span><h2>Recent expenses</h2></div><span class="category-month" th:text="${#lists.size(expenses)} + ' entries'">0 entries</span></div>
+                <p class="expense-empty" th:if="${#lists.isEmpty(expenses)}">No expenses recorded for this month yet.</p>
+                <div class="expense-list" th:if="${!#lists.isEmpty(expenses)}">
+                    <article class="expense-row" th:each="expense : ${expenses}">
+                        <span class="expense-category-mark" th:classappend="${' category-color-' + (categories.indexOf(expense.category))}" th:text="${expense.category == 'Groceries' ? '⌂' : (expense.category == 'Mess' ? '▤' : (expense.category == 'Eating Out' ? '↗' : (expense.category == 'Snacks' ? '✳' : '•')))}">⌂</span>
+                        <div class="expense-detail"><b th:text="${expense.description}">Weekly groceries</b><span><i th:text="${expense.category}">Groceries</i><span> · </span><time th:text="${expense.spentOn}">2026-12-01</time></span></div>
+                        <b class="expense-amount" th:text="${'₹' + #numbers.formatDecimal(expense.amount, 1, 2)}">₹0.00</b>
+                        <form th:action="@{/expense-tracker/delete/{id}(id=${expense.id})}" method="post"><input type="hidden" name="month" th:value="${selectedMonth}"><button type="submit" title="Delete expense" aria-label="Delete expense">×</button></form>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <aside class="expense-side-column">
+            <section class="expense-panel add-expense-panel">
+                <span class="eyebrow">LOG A PURCHASE</span><h2>Add expense</h2><p>Record what you spent on food.</p>
+                <form th:action="@{/expense-tracker/add}" method="post">
+                    <input type="hidden" name="month" th:value="${selectedMonth}">
+                    <label for="expense-description">Description</label><input id="expense-description" type="text" name="description" maxlength="120" placeholder="e.g. Vegetables and eggs" required>
+                    <label for="expense-category">Category</label><select id="expense-category" name="category" required><option th:each="category : ${categories}" th:value="${category}" th:text="${category}">Groceries</option></select>
+                    <label for="expense-amount">Amount (₹)</label><input id="expense-amount" type="number" name="amount" min="0.01" max="99999999.99" step="0.01" placeholder="520.00" required>
+                    <label for="expense-date">Date</label><input id="expense-date" type="date" name="spentOn" th:value="${monthStart}" required>
+                    <button class="button" type="submit">Save expense <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <section class="expense-panel budget-editor">
+                <span class="eyebrow">YOUR MONTHLY LIMIT</span><h2>Set a budget</h2><p th:text="${'Set or update your food budget for ' + monthLabel + '.'}">Set your monthly food budget.</p>
+                <form th:action="@{/expense-tracker/budget}" method="post">
+                    <input type="hidden" name="month" th:value="${selectedMonth}">
+                    <label for="budget-amount">Budget (₹)</label><input id="budget-amount" type="number" name="amount" min="0" max="99999999.99" step="0.01" th:value="${budgetSet ? budget : ''}" placeholder="3000.00" required>
+                    <button class="budget-button" type="submit" th:text="${budgetSet ? 'Update budget' : 'Save budget'}">Save budget</button>
+                </form>
+            </section>
+        </aside>
+    </section>
+</main>
+</body>
+</html>

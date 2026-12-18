@@ -45,9 +45,9 @@ BiteMate is a food-planning and budget-tracking web application that helps users
 5. Open `src/main/resources/application.properties` and configure your local MySQL username and password:
 
    ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/bitemate
-   spring.datasource.username=your_database_username
-   spring.datasource.password=your_mysql_password
+spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/bitemate}
+spring.datasource.username=your_database_username
+spring.datasource.password=your_database_password
    ```
 
    Replace `your_mysql_password` with your own MySQL password.

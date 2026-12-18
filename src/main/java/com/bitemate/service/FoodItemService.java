@@ -5,6 +5,7 @@ import com.bitemate.entity.FoodItem;
 import com.bitemate.entity.User;
 import com.bitemate.repository.FoodItemRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 // List is used to store and return multiple FoodItem objects.
 import java.util.List;
@@ -36,6 +37,7 @@ public class FoodItemService {
     }
 
     // Deletes only when both the food ID and owner match.
+    @Transactional
     public void deleteFoodItem(Long id, Long userId) {
         foodItemRepository.deleteByIdAndUser_Id(id, userId);
     }

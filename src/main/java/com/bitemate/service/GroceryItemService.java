@@ -6,6 +6,7 @@ import com.bitemate.repository.GroceryItemRepository;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GroceryItemService {
@@ -24,6 +25,7 @@ public class GroceryItemService {
         return groceryItemRepository.save(new GroceryItem(name.trim(), quantity.trim(), expiryDate, owner));
     }
 
+    @Transactional
     public void deleteItem(Long id, Long userId) {
         groceryItemRepository.deleteByIdAndUser_Id(id, userId);
     }

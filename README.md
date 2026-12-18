@@ -46,7 +46,7 @@ BiteMate is a food-planning and budget-tracking web application that helps users
 
    ```properties
    spring.datasource.url=jdbc:mysql://localhost:3306/bitemate
-   spring.datasource.username=root
+   spring.datasource.username=your_database_username
    spring.datasource.password=your_mysql_password
    ```
 

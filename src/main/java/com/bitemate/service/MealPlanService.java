@@ -45,6 +45,7 @@ public class MealPlanService {
         return mealPlanRepository.save(mealPlan);
     }
 
+    @Transactional
     public void deleteMeal(Long id, Long userId) {
         mealPlanRepository.deleteByIdAndUser_Id(id, userId);
     }

@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ExpenseService {
@@ -25,6 +26,7 @@ public class ExpenseService {
         return expenseRepository.save(new Expense(category, description.trim(), amount, spentOn, user));
     }
 
+    @Transactional
     public void deleteExpense(Long id, Long userId) {
         expenseRepository.deleteByIdAndUser_Id(id, userId);
     }

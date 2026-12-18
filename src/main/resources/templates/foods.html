@@ -13,7 +13,7 @@
 
 <header class="dashboard-header">
     <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
-    <div class="dashboard-header-actions"><a class="active-dashboard-link" th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+    <div class="dashboard-header-actions"><a class="active-dashboard-link" th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/goals}">Goals</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
 </header>
 
 <main class="dashboard-main">
@@ -24,20 +24,20 @@
 
     <section class="food-workspace">
       <div class="food-form-card">
-        <span class="eyebrow">FOOD DATABASE</span><h2>Add a food</h2><p>Save nutrition details to look up later.</p>
+        <span class="eyebrow">FOOD DATABASE</span><h2>Add a food</h2><p>Enter nutrition values per 100 g. BiteMate uses them to calculate meal totals from serving sizes.</p>
 
     <!-- Form to add a new food item -->
     <form th:action="@{/add-food}" method="post">
 
         <label for="food-name">Food name</label><input id="food-name" type="text" name="name" placeholder="e.g. Oats" required>
 
-        <label for="calories">Calories (kcal)</label><input id="calories" type="number" name="calories" placeholder="389" step="0.1" min="0" required>
+        <label for="calories">Calories per 100 g (kcal)</label><input id="calories" type="number" name="calories" placeholder="389" step="0.1" min="0" required>
 
-        <label for="protein">Protein (g)</label><input id="protein" type="number" name="protein" placeholder="16.9" step="0.1" min="0" required>
+        <label for="protein">Protein per 100 g (g)</label><input id="protein" type="number" name="protein" placeholder="16.9" step="0.1" min="0" required>
 
-        <label for="carbohydrates">Carbohydrates (g)</label><input id="carbohydrates" type="number" name="carbohydrates" placeholder="66.3" step="0.1" min="0" required>
+        <label for="carbohydrates">Carbs per 100 g (g)</label><input id="carbohydrates" type="number" name="carbohydrates" placeholder="66.3" step="0.1" min="0" required>
 
-        <label for="fat">Fat (g)</label><input id="fat" type="number" name="fat" placeholder="6.9" step="0.1" min="0" required>
+        <label for="fat">Fat per 100 g (g)</label><input id="fat" type="number" name="fat" placeholder="6.9" step="0.1" min="0" required>
 
         <button class="button" type="submit">Save food <span aria-hidden="true">→</span></button>
 

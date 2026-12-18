@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiteMate | Goals &amp; progress</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="dashboard-header">
+    <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a class="active-dashboard-link" th:href="@{/goals}">Goals</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+</header>
+
+<main class="dashboard-main goals-main">
+    <section class="goals-heading">
+        <div><span class="eyebrow">SMALL STEPS, STEADY PROGRESS</span><h1>Goals &amp; progress</h1><p>Set your own nutrition targets and compare them with planned servings.</p></div>
+        <form class="date-picker" th:action="@{/goals}" method="get"><label for="goal-month">Month</label><input id="goal-month" type="month" name="month" th:value="${selectedMonth}" onchange="this.form.submit()"><noscript><button type="submit">Go</button></noscript></form>
+    </section>
+
+    <p class="goal-message goal-success" th:if="${saved}" role="status">Your targets have been saved for <span th:text="${monthLabel}">this month</span>.</p>
+    <p class="goal-message goal-error" th:if="${error}" role="alert">Enter positive daily targets within the allowed ranges and a monthly plan goal from 1 to the number of days in the month.</p>
+
+    <section class="goals-layout">
+        <section class="goal-panel goal-editor">
+            <span class="eyebrow">YOUR TARGETS</span><h2 th:text="${hasGoal ? 'Update your goals' : 'Set your goals'}">Set your goals</h2>
+            <p th:text="${'These targets apply to each day in ' + monthLabel + '.'}">Set daily nutrition targets for this month.</p>
+            <form th:action="@{/goals/save}" method="post" class="goal-form">
+                <input type="hidden" name="month" th:value="${selectedMonth}">
+                <label for="goal-calories">Daily calories (kcal)</label><input id="goal-calories" type="number" name="dailyCalories" min="1" max="10000" step="1" th:value="${hasGoal ? goal.dailyCalories : ''}" placeholder="Your target" required>
+                <label for="goal-protein">Daily protein (g)</label><input id="goal-protein" type="number" name="dailyProtein" min="0.1" max="1000" step="0.1" th:value="${hasGoal ? goal.dailyProtein : ''}" placeholder="Your target" required>
+                <label for="goal-carbs">Daily carbs (g)</label><input id="goal-carbs" type="number" name="dailyCarbohydrates" min="0.1" max="1500" step="0.1" th:value="${hasGoal ? goal.dailyCarbohydrates : ''}" placeholder="Your target" required>
+                <label for="goal-fat">Daily fat (g)</label><input id="goal-fat" type="number" name="dailyFat" min="0.1" max="1000" step="0.1" th:value="${hasGoal ? goal.dailyFat : ''}" placeholder="Your target" required>
+                <label for="goal-days">Days to plan meals this month</label><input id="goal-days" type="number" name="monthlyPlanDays" min="1" th:attr="max=${daysInMonth}" th:value="${hasGoal ? goal.monthlyPlanDays : ''}" placeholder="e.g. 20" required>
+                <button class="button" type="submit">Save goals <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="goal-note">Choose targets that make sense for you. BiteMate uses the values you enter; it doesn’t prescribe nutrition goals.</p>
+        </section>
+
+        <div class="goal-progress-column">
+            <section class="goal-panel daily-goal-panel">
+                <div class="goal-panel-heading"><div><span class="eyebrow">PLANNED VS DAILY TARGET</span><h2 th:text="${selectedDateLabel}">Today</h2></div><a class="report-link" th:href="@{/meal-planner(date=${selectedDate})}">Open meal planner →</a></div>
+                <form class="goal-date-form" th:action="@{/goals}" method="get"><input type="hidden" name="month" th:value="${selectedMonth}"><label for="progress-date">Check a day</label><input id="progress-date" type="date" name="date" th:value="${selectedDate}" onchange="this.form.submit()"><noscript><button type="submit">Go</button></noscript></form>
+                <p class="goal-empty" th:if="${!hasGoal}">Set targets for this month to see progress from your meal plan.</p>
+                <div class="daily-goal-list" th:if="${hasGoal}">
+                    <div class="daily-goal-row" th:each="metric : ${dailyMetrics}">
+                        <div class="daily-goal-head"><b th:text="${metric.name}">Calories</b><span><strong th:text="${metric.actualLabel}">0 kcal</strong><span> / </span><span th:text="${metric.targetLabel}">2,000 kcal</span><em th:text="${metric.percent + '%'}">0%</em></span></div>
+                        <div class="goal-progress-track"><span th:class="${'goal-progress-fill goal-' + metric.color}" th:style="'width:' + ${metric.progressWidth} + '%'"> </span></div>
+                    </div>
+                </div>
+                <p class="goal-footnote legacy-goal-note" th:if="${hasGoal and hasLegacyMeals}">Older manual meal entries don’t include macro values, so those macros aren’t included in this progress.</p>
+                <p class="goal-footnote" th:if="${hasGoal}">Progress uses food servings in your plan, not meals you have confirmed eating.</p>
+            </section>
+
+            <section class="goal-panel monthly-goal-panel">
+                <div class="goal-panel-heading"><div><span class="eyebrow">MONTHLY CONSISTENCY</span><h2>Meal-planning days</h2></div><span class="goal-month-label" th:text="${monthLabel}">This month</span></div>
+                <p class="goal-empty" th:if="${!hasGoal}">Save a monthly goal to track how many days you’ve planned.</p>
+                <div class="monthly-progress-content" th:if="${hasGoal}"><div class="monthly-progress-numbers"><b th:text="${plannedDays + ' / ' + goal.monthlyPlanDays + ' days'}">0 / 20 days</b><span th:text="${monthlyPercent + '%'}">0%</span></div><div class="goal-progress-track"><span class="goal-progress-fill goal-monthly" th:style="'width:' + ${monthlyPercent} + '%'"> </span></div><p>Days this month with at least one planned food serving.</p></div>
+            </section>
+        </div>
+    </section>
+</main>
+</body>
+</html>

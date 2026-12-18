@@ -9,7 +9,7 @@
 <body>
 <header class="dashboard-header">
     <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
-    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="active-dashboard-link profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/goals}">Goals</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="active-dashboard-link profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
 </header>
 
 <main class="dashboard-main profile-main">

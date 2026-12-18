@@ -8,6 +8,7 @@ import com.bitemate.entity.FoodItem;
 import com.bitemate.entity.User;
 import com.bitemate.service.FoodItemService;
 import com.bitemate.service.UserService;
+import com.bitemate.service.MealPlanService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,11 +26,13 @@ public class  HomeController {
 
     private final FoodItemService foodItemService;
     private final UserService userService;
+    private final MealPlanService mealPlanService;
 
     // Spring automatically injects FoodItemService.
-    public HomeController(FoodItemService foodItemService, UserService userService) {
+    public HomeController(FoodItemService foodItemService, UserService userService, MealPlanService mealPlanService) {
         this.foodItemService = foodItemService;
         this.userService = userService;
+        this.mealPlanService = mealPlanService;
     }
 
 
@@ -80,6 +83,7 @@ public class  HomeController {
             return "redirect:/login";
         }
         Long userId = (Long) session.getAttribute("userId");
+        mealPlanService.detachFoodItemFromPlans(id, userId);
         foodItemService.deleteFoodItem(id, userId);
         return "redirect:/dashboard";
     }

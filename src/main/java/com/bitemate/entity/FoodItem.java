@@ -22,6 +22,7 @@ public class FoodItem {
     private double carbohydrates;
     private double fat;  //each field represent database column
 
+
     // Nullable while older rows are unassigned; all new dashboard entries get an owner.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -63,6 +64,7 @@ public class FoodItem {
         return fat;
     }
 
+
     public User getUser() {
         return user;
     }
@@ -90,6 +92,7 @@ public class FoodItem {
     public void setFat(double fat) {
         this.fat = fat;
     }
+
 
     public void setUser(User user) {
         this.user = user;

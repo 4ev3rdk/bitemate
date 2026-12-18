@@ -9,7 +9,7 @@
 <body>
 <header class="dashboard-header">
     <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
-    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a class="active-dashboard-link" th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a class="active-dashboard-link" th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/goals}">Goals</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
 </header>
 
 <main class="dashboard-main planner-main">
@@ -19,38 +19,43 @@
     </section>
 
     <section class="planner-summary" aria-label="Daily meal plan totals">
-        <div class="planner-total"><span class="total-icon calorie-icon">◉</span><span class="total-label">Planned calories</span><b th:text="${#numbers.formatDecimal(totalCalories, 1, 0) + ' kcal'}">0 kcal</b></div>
+        <div class="planner-total"><span class="total-icon calorie-icon">◉</span><span class="total-label">Calories</span><b th:text="${#numbers.formatDecimal(totalCalories, 1, 0) + ' kcal'}">0 kcal</b></div>
+        <div class="planner-total"><span class="total-icon protein-icon">P</span><span class="total-label">Protein</span><b th:text="${#numbers.formatDecimal(totalProtein, 1, 1) + ' g'}">0 g</b></div>
+        <div class="planner-total"><span class="total-icon carbs-icon">C</span><span class="total-label">Carbs</span><b th:text="${#numbers.formatDecimal(totalCarbohydrates, 1, 1) + ' g'}">0 g</b></div>
+        <div class="planner-total"><span class="total-icon fat-icon">F</span><span class="total-label">Fat</span><b th:text="${#numbers.formatDecimal(totalFat, 1, 1) + ' g'}">0 g</b></div>
         <div class="planner-total"><span class="total-icon cost-icon">₹</span><span class="total-label">Estimated food cost</span><b th:text="${'₹' + #numbers.formatDecimal(totalCost, 1, 2)}">₹0.00</b></div>
-        <div class="planner-total plan-note"><span class="total-icon meals-icon">✳</span><span class="total-label">Meals planned</span><b th:text="${#lists.size(meals)}">0</b></div>
+        <div class="planner-total plan-note"><span class="total-icon meals-icon">✳</span><span class="total-label">Food servings</span><b th:text="${#lists.size(meals)}">0</b></div>
     </section>
 
-    <p class="planner-error" th:if="${param.error}" role="alert">Please enter a meal name, choose a meal type, and use zero or greater for calories and cost.</p>
+    <p class="planner-error" th:if="${param.error}" role="alert">Choose a meal type, enter a serving from 1 to 3,000 g, and enter a zero or greater cost.</p>
+    <p class="planner-error" th:if="${param.food}" role="alert">Choose a food item from your saved food database.</p>
 
     <section class="planner-layout">
         <div class="food-form-card planner-form-card">
-            <span class="eyebrow">ADD TO YOUR DAY</span><h2>Plan a meal</h2><p>Add an idea with your estimated serving cost and calories.</p>
-            <form th:action="@{/meal-planner/add}" method="post">
+            <span class="eyebrow">BUILD YOUR PLATE</span><h2>Add a food serving</h2><p>Add one food at a time. Use the same meal slot to build a plate with multiple foods.</p>
+            <p class="no-foods-note" th:if="${#lists.isEmpty(foods)}">Save foods with nutrition values first, then add them to your plan. <a th:href="@{/dashboard}">Go to My Foods →</a></p>
+            <form th:if="${!#lists.isEmpty(foods)}" th:action="@{/meal-planner/add}" method="post">
                 <input type="hidden" name="date" th:value="${selectedDate}">
                 <label for="meal-type">Meal</label><select id="meal-type" name="mealType" required><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select>
-                <label for="meal-name">What are you having?</label><input id="meal-name" type="text" name="mealName" maxlength="120" placeholder="e.g. Dal, rice &amp; salad" required>
-                <label for="meal-calories">Calories (kcal)</label><input id="meal-calories" type="number" name="calories" min="0" step="1" placeholder="520" required>
+                <label for="food-item">Food</label><select id="food-item" name="foodItemId" required><option value="">Choose a saved food</option><option th:each="food : ${foods}" th:value="${food.id}" th:text="${food.name + ' — ' + #numbers.formatDecimal(food.calories, 1, 0) + ' kcal / 100 g'}">Oats — 389 kcal / 100 g</option></select>
+                <label for="portion-grams">Serving size (g)</label><input id="portion-grams" type="number" name="portionGrams" min="1" max="3000" step="1" placeholder="100" required>
                 <label for="meal-cost">Estimated cost (₹)</label><input id="meal-cost" type="number" name="estimatedCost" min="0" step="0.01" placeholder="35.00" required>
-                <button class="button" type="submit">Add to plan <span aria-hidden="true">→</span></button>
+                <button class="button" type="submit">Add serving <span aria-hidden="true">→</span></button>
             </form>
         </div>
 
         <div class="food-list-card planned-meals-card">
-            <div class="food-list-heading"><div><span class="eyebrow">YOUR DAY, YOUR WAY</span><h2 th:text="${selectedDateLabel}">Today's meals</h2></div><span class="saved-count" th:text="${#lists.size(meals) + ' planned'}">0 planned</span></div>
+            <div class="food-list-heading"><div><span class="eyebrow">YOUR DAY, YOUR WAY</span><h2 th:text="${selectedDateLabel}">Today's meals</h2></div><span class="saved-count" th:text="${#lists.size(meals) + ' servings'}">0 servings</span></div>
             <p class="empty-state" th:if="${#lists.isEmpty(meals)}">No meals planned for this date yet. Add your first idea and build your day as you go.</p>
             <div class="planned-meal-list" th:if="${!#lists.isEmpty(meals)}">
                 <article class="planned-meal-row" th:each="meal : ${meals}">
                     <span class="meal-type-icon" th:text="${meal.mealType == 'Breakfast' ? '☀' : (meal.mealType == 'Lunch' ? '◒' : (meal.mealType == 'Dinner' ? '☾' : '✳'))}">☀</span>
-                    <div class="planned-meal-name"><span class="meal-type-label" th:text="${meal.mealType}">Breakfast</span><b th:text="${meal.mealName}">Oats with banana</b></div>
-                    <div class="planned-meal-numbers"><b th:text="${#numbers.formatDecimal(meal.calories, 1, 0) + ' kcal'}">400 kcal</b><span th:text="${'₹' + #numbers.formatDecimal(meal.estimatedCost, 1, 2)}">₹25.00</span></div>
+                    <div class="planned-meal-name"><span class="meal-type-label" th:text="${meal.portionGrams > 0 ? meal.mealType + ' · ' + #numbers.formatDecimal(meal.portionGrams, 1, 0) + ' g' : meal.mealType}">Breakfast · 100 g</span><b th:text="${meal.mealName}">Oats</b><small class="meal-macro-line" th:if="${meal.portionGrams > 0}" th:text="${#numbers.formatDecimal(meal.calories, 1, 0) + ' kcal · P ' + #numbers.formatDecimal(meal.protein, 1, 1) + ' g · C ' + #numbers.formatDecimal(meal.carbohydrates, 1, 1) + ' g · F ' + #numbers.formatDecimal(meal.fat, 1, 1) + ' g'}">389 kcal · P 16.9 g · C 66.3 g · F 6.9 g</small><small class="meal-macro-line legacy-meal-note" th:unless="${meal.portionGrams > 0}">Legacy manual estimate · macros unavailable</small></div>
+                    <div class="planned-meal-numbers"><b th:text="${#numbers.formatDecimal(meal.calories, 1, 0) + ' kcal'}">389 kcal</b><span th:text="${'₹' + #numbers.formatDecimal(meal.estimatedCost, 1, 2)}">₹25.00</span></div>
                     <form th:action="@{/meal-planner/delete/{id}(id=${meal.id})}" method="post"><input type="hidden" name="date" th:value="${selectedDate}"><button type="submit" aria-label="Remove this meal" title="Remove meal">×</button></form>
                 </article>
             </div>
-            <p class="planner-footnote">Calorie and cost totals are based on the estimates you enter.</p>
+            <p class="planner-footnote">Nutrition totals are calculated from your saved values per 100 g and the portion size. Meal costs remain your estimate.</p>
         </div>
     </section>
 </main>

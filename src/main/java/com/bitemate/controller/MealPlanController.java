@@ -1,6 +1,8 @@
 package com.bitemate.controller;
 
 import com.bitemate.entity.User;
+import com.bitemate.entity.FoodItem;
+import com.bitemate.service.FoodItemService;
 import com.bitemate.service.MealPlanService;
 import com.bitemate.service.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -24,10 +26,12 @@ public class MealPlanController {
 
     private final MealPlanService mealPlanService;
     private final UserService userService;
+    private final FoodItemService foodItemService;
 
-    public MealPlanController(MealPlanService mealPlanService, UserService userService) {
+    public MealPlanController(MealPlanService mealPlanService, UserService userService, FoodItemService foodItemService) {
         this.mealPlanService = mealPlanService;
         this.userService = userService;
+        this.foodItemService = foodItemService;
     }
 
     @GetMapping("/meal-planner")
@@ -42,32 +46,38 @@ public class MealPlanController {
         model.addAttribute("selectedDate", selectedDate);
         model.addAttribute("selectedDateLabel", selectedDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")));
         model.addAttribute("meals", meals);
+        model.addAttribute("foods", foodItemService.getFoodsForUser(userId));
         model.addAttribute("totalCalories", meals.stream().mapToDouble(meal -> meal.getCalories()).sum());
+        model.addAttribute("totalProtein", meals.stream().mapToDouble(meal -> meal.getProtein()).sum());
+        model.addAttribute("totalCarbohydrates", meals.stream().mapToDouble(meal -> meal.getCarbohydrates()).sum());
+        model.addAttribute("totalFat", meals.stream().mapToDouble(meal -> meal.getFat()).sum());
         model.addAttribute("totalCost", meals.stream().map(meal -> meal.getEstimatedCost()).reduce(BigDecimal.ZERO, BigDecimal::add));
         return "meal-planner";
     }
 
     @PostMapping("/meal-planner/add")
     public String addMeal(@RequestParam String mealType,
-                          @RequestParam String mealName,
+                          @RequestParam Long foodItemId,
                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-                          @RequestParam double calories,
+                          @RequestParam double portionGrams,
                           @RequestParam BigDecimal estimatedCost,
                           HttpSession session) {
         Long userId = signedInUserId(session);
         if (userId == null) return "redirect:/login";
 
-        String trimmedName = mealName.trim();
-        if (!MEAL_TYPES.contains(mealType) || trimmedName.isEmpty() || trimmedName.length() > 120 || !Double.isFinite(calories) || calories < 0 || estimatedCost.signum() < 0) {
+        if (!MEAL_TYPES.contains(mealType) || !Double.isFinite(portionGrams) || portionGrams <= 0 || portionGrams > 3000 || estimatedCost.signum() < 0) {
             return "redirect:/meal-planner?date=" + date + "&error=invalid";
         }
+
+        FoodItem food = foodItemService.getFoodForUser(foodItemId, userId).orElse(null);
+        if (food == null) return "redirect:/meal-planner?date=" + date + "&error=food";
 
         User owner = userService.findById(userId).orElse(null);
         if (owner == null) {
             session.invalidate();
             return "redirect:/login";
         }
-        mealPlanService.addMeal(mealType, trimmedName, date, calories, estimatedCost, owner);
+        mealPlanService.addFoodServing(mealType, date, portionGrams, estimatedCost, food, owner);
         return "redirect:/meal-planner?date=" + date;
     }
 

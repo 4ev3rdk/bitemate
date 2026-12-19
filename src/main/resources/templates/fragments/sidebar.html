@@ -1,0 +1,15 @@
+<aside class="app-sidebar" th:fragment="sidebar">
+    <a class="app-brand" th:href="@{/dashboard}"><span class="brand-mark">B</span><span>BiteMate</span></a>
+    <nav aria-label="Main navigation">
+        <a th:href="@{/dashboard}"><span>⌂</span> Dashboard</a>
+        <a th:href="@{/meal-planner}"><span>▦</span> Meal Planner</a>
+        <a th:href="@{/goals}"><span>◉</span> Nutrition Tracker</a>
+        <a th:href="@{/expense-tracker}"><span>₹</span> Budget Tracker</a>
+        <a th:href="@{/nearby-food}"><span>⌖</span> Nearby Food</a>
+        <a th:href="@{/reports}"><span>▤</span> Reports</a>
+        <a th:href="@{/foods}"><span>◉</span> Food Database</a>
+        <a th:href="@{/groceries}"><span>⌑</span> Groceries</a>
+        <a th:href="@{/profile}"><span>♙</span> Profile</a>
+    </nav>
+    <form class="sidebar-logout" th:action="@{/logout}" method="post"><button type="submit">↪ &nbsp; Log out</button></form>
+</aside>

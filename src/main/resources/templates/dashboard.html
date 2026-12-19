@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BiteMate | Dashboard</title><link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="app-dashboard">
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div class="app-workspace">
+    <header class="app-topbar"><span class="topbar-search">⌕ &nbsp; Your food, nutrition and budget overview</span><a class="topbar-user" th:href="@{/profile}"><span class="topbar-avatar" th:text="${#strings.substring(userName,0,1)}">A</span><span th:text="${userName}">User</span></a></header>
+    <main class="app-dashboard-main">
+        <section class="app-welcome"><div><span class="eyebrow">YOUR BITEMATE OVERVIEW</span><h1>Welcome back, <span th:text="${userName}">friend</span> 👋</h1><p>Here’s how your food, nutrition and spending are looking today.</p></div><a class="button" th:href="@{/meal-planner}">＋ Plan a meal</a></section>
+        <section class="overview-metrics">
+            <article class="overview-card"><span class="overview-icon">🔥</span><small>Calories planned today</small><strong><span th:text="${#numbers.formatDecimal(todayCalories,1,0)}">0</span> <em>kcal</em></strong><a th:href="@{/goals}">View nutrition →</a></article>
+            <article class="overview-card"><span class="overview-icon green">✦</span><small>Protein planned today</small><strong><span th:text="${#numbers.formatDecimal(todayProtein,1,0)}">0</span> <em>g</em></strong><a th:href="@{/goals}">Check daily goals →</a></article>
+            <article class="overview-card"><span class="overview-icon blue">₹</span><small>Actual spend this month</small><strong>₹<span th:text="${#numbers.formatDecimal(monthlySpent,1,2)}">0.00</span></strong><a th:href="@{/expense-tracker}">View expenses →</a></article>
+            <article class="overview-card"><span class="overview-icon amber">◷</span><small>Budget remaining</small><strong>₹<span th:text="${#numbers.formatDecimal(remainingBudget,1,2)}">0.00</span></strong><span class="overview-foot" th:if="${monthlyBudget.signum()==0}">Set a monthly budget to track this</span><span class="overview-foot" th:unless="${monthlyBudget.signum()==0}">of ₹<span th:text="${#numbers.formatDecimal(monthlyBudget,1,2)}"></span> monthly budget</span></article>
+        </section>
+        <section class="overview-columns">
+            <article class="overview-panel"><div class="overview-panel-heading"><div><span class="eyebrow">ON YOUR MENU</span><h2>Today's meals</h2></div><a th:href="@{/meal-planner}">Open planner →</a></div>
+                <div class="overview-empty" th:if="${#lists.isEmpty(todayMeals)}">No meals planned for today yet.<a th:href="@{/meal-planner}">Build today’s plan →</a></div>
+                <div class="overview-meal" th:each="meal : ${todayMeals}"><span class="overview-meal-icon">🥗</span><div><strong th:text="${meal.mealType}">Breakfast</strong><small th:text="${meal.foodName}">Food item</small></div><b><span th:text="${#numbers.formatDecimal(meal.calories,1,0)}">0</span> kcal</b></div>
+            </article>
+            <article class="overview-panel nutrition-summary"><div class="overview-panel-heading"><div><span class="eyebrow">NUTRITION SUMMARY</span><h2>Planned today</h2></div><a th:href="@{/goals}">Set goals →</a></div>
+                <div class="macro-row"><span>Protein</span><strong th:text="|${#numbers.formatDecimal(todayProtein,1,0)} g|">0 g</strong></div><div class="macro-track"><i class="protein-bar" th:style="|width:${proteinProgress}%|"></i></div>
+                <div class="macro-row"><span>Carbohydrates</span><strong th:text="|${#numbers.formatDecimal(todayCarbs,1,0)} g|">0 g</strong></div><div class="macro-track"><i class="carb-bar" th:style="|width:${carbsProgress}%|"></i></div>
+                <div class="macro-row"><span>Fat</span><strong th:text="|${#numbers.formatDecimal(todayFat,1,0)} g|">0 g</strong></div><div class="macro-track"><i class="fat-bar" th:style="|width:${fatProgress}%|"></i></div>
+                <p>Nutrition totals are calculated from your planned servings.</p>
+            </article>
+        </section>
+        <section class="quick-actions"><a th:href="@{/meal-planner}"><span>▦</span><b>Plan meals</b><small>Build today’s menu</small></a><a th:href="@{/expense-tracker}"><span>₹</span><b>Add expense</b><small>Record actual spending</small></a><a th:href="@{/foods}"><span>⌕</span><b>Food database</b><small>Look up nutrition</small></a><a th:href="@{/nearby-food}"><span>⌖</span><b>Find nearby food</b><small>Explore local options</small></a></section>
+    </main>
+</div>
+</body></html>

@@ -7,9 +7,10 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<div th:replace="~{fragments/sidebar :: sidebar}"></div>
 <header class="dashboard-header">
     <a href="/" class="brand"><span class="brand-mark">B</span><span>Bite<span class="brand-accent">Mate</span></span></a>
-    <div class="dashboard-header-actions"><a th:href="@{/dashboard}">My foods</a><a class="active-dashboard-link" th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/goals}">Goals</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
+    <div class="dashboard-header-actions"><a th:href="@{/foods}">Food database</a><a class="active-dashboard-link" th:href="@{/meal-planner}">Meal planner</a><a th:href="@{/goals}">Goals</a><a th:href="@{/expense-tracker}">Expenses</a><a th:href="@{/groceries}">Groceries</a><a th:href="@{/reports}">Reports</a><a class="profile-nav-link" th:href="@{/profile}" th:text="${userName}">Your profile</a><form th:action="@{/logout}" method="post"><button class="logout-button" type="submit">Log out</button></form></div>
 </header>
 
 <main class="dashboard-main planner-main">
@@ -33,7 +34,7 @@
     <section class="planner-layout">
         <div class="food-form-card planner-form-card">
             <span class="eyebrow">BUILD YOUR PLATE</span><h2>Add a food serving</h2><p>Add one food at a time. Use the same meal slot to build a plate with multiple foods.</p>
-            <p class="no-foods-note" th:if="${#lists.isEmpty(foods)}">Save foods with nutrition values first, then add them to your plan. <a th:href="@{/dashboard}">Go to My Foods →</a></p>
+            <p class="no-foods-note" th:if="${#lists.isEmpty(foods)}">Save foods with nutrition values first, then add them to your plan. <a th:href="@{/foods}">Go to Food Database →</a></p>
             <form th:if="${!#lists.isEmpty(foods)}" th:action="@{/meal-planner/add}" method="post">
                 <input type="hidden" name="date" th:value="${selectedDate}">
                 <label for="meal-type">Meal</label><select id="meal-type" name="mealType" required><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option></select>

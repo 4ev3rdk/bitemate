@@ -9,6 +9,12 @@ import com.bitemate.entity.User;
 import com.bitemate.service.FoodItemService;
 import com.bitemate.service.UserService;
 import com.bitemate.service.MealPlanService;
+import com.bitemate.service.ExpenseService;
+import com.bitemate.service.MonthlyBudgetService;
+import com.bitemate.entity.MonthlyBudget;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.math.BigDecimal;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -27,12 +33,16 @@ public class  HomeController {
     private final FoodItemService foodItemService;
     private final UserService userService;
     private final MealPlanService mealPlanService;
+    private final ExpenseService expenseService;
+    private final MonthlyBudgetService monthlyBudgetService;
 
     // Spring automatically injects FoodItemService.
-    public HomeController(FoodItemService foodItemService, UserService userService, MealPlanService mealPlanService) {
+    public HomeController(FoodItemService foodItemService, UserService userService, MealPlanService mealPlanService, ExpenseService expenseService, MonthlyBudgetService monthlyBudgetService) {
         this.foodItemService = foodItemService;
         this.userService = userService;
         this.mealPlanService = mealPlanService;
+        this.expenseService = expenseService;
+        this.monthlyBudgetService = monthlyBudgetService;
     }
 
 
@@ -47,15 +57,42 @@ public class  HomeController {
         return "login";
     }
 
-    // Opens the food dashboard and loads saved food items.
+    // Opens the signed-in overview dashboard.
     @GetMapping("/dashboard")
     public String dashboard(Model model, HttpSession session) {
         if (session.getAttribute("userId") == null) {
             return "redirect:/login";
         }
         Long userId = (Long) session.getAttribute("userId");
-        List<FoodItem> foods = foodItemService.getFoodsForUser(userId);
-        model.addAttribute("foods", foods);
+        var today = LocalDate.now();
+        var meals = mealPlanService.getMealsForUserAndDate(userId, today);
+        var month = YearMonth.now();
+        var expenses = expenseService.getExpenses(userId, month.atDay(1), month.atEndOfMonth());
+        var spent = expenses.stream().map(e -> e.getAmount()).reduce(BigDecimal.ZERO, BigDecimal::add);
+        var budget = monthlyBudgetService.getBudget(userId, month.atDay(1)).map(MonthlyBudget::getAmount).orElse(BigDecimal.ZERO);
+        model.addAttribute("todayMeals", meals);
+        double todayCalories = meals.stream().mapToDouble(meal -> meal.getCalories()).sum();
+        double todayProtein = meals.stream().mapToDouble(meal -> meal.getProtein()).sum();
+        double todayCarbs = meals.stream().mapToDouble(meal -> meal.getCarbohydrates()).sum();
+        double todayFat = meals.stream().mapToDouble(meal -> meal.getFat()).sum();
+        model.addAttribute("todayCalories", todayCalories);
+        model.addAttribute("todayProtein", todayProtein);
+        model.addAttribute("todayCarbs", todayCarbs);
+        model.addAttribute("todayFat", todayFat);
+        model.addAttribute("proteinProgress", Math.min(todayProtein, 100));
+        model.addAttribute("carbsProgress", Math.min(todayCarbs / 3, 100));
+        model.addAttribute("fatProgress", Math.min(todayFat, 100));
+        model.addAttribute("monthlySpent", spent);
+        model.addAttribute("monthlyBudget", budget);
+        model.addAttribute("remainingBudget", budget.subtract(spent));
+        model.addAttribute("userName", session.getAttribute("userName"));
+        return "dashboard";
+    }
+
+    @GetMapping("/foods")
+    public String foods(Model model, HttpSession session) {
+        if (session.getAttribute("userId") == null) return "redirect:/login";
+        model.addAttribute("foods", foodItemService.getFoodsForUser((Long) session.getAttribute("userId")));
         model.addAttribute("userName", session.getAttribute("userName"));
         return "foods";
     }
@@ -73,7 +110,7 @@ public class  HomeController {
             return "redirect:/login";
         }
         foodItemService.addFoodItem(foodItem, owner);
-        return "redirect:/dashboard";
+        return "redirect:/foods";
     }
 
     // Handles the Delete Food form.
@@ -85,6 +122,6 @@ public class  HomeController {
         Long userId = (Long) session.getAttribute("userId");
         mealPlanService.detachFoodItemFromPlans(id, userId);
         foodItemService.deleteFoodItem(id, userId);
-        return "redirect:/dashboard";
+        return "redirect:/foods";
     }
 }
